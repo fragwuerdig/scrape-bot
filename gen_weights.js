@@ -1,21 +1,27 @@
-const { Client } = require('pg');
-require('dotenv').config();
+//const { Client } = require('pg');
+//require('dotenv').config();
 
+const airdropBlacklist = [
+    "terra10pkjpj747czzpw46ampzh2cc66s63na3f2ruwh",
+    "terra1t3ppj92x0c2w3lenn3f7qjcy7gx36ppv5mdsy8",
+    "terra1ywpxx9r7fa9ed2rt4csst3jxfy0c4npv54gxp9",
+    "terra1z3p37d642gj62z5mw3kncc5a8gx57qg85mcyee",
+]
 
 // PostgreSQL client setup
-const client = new Client({
+/*const client = new Client({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,
     database: process.env.DB_NAME,
     password: process.env.DB_PASS,
     port: process.env.DB_PORT,
-});
+});*/
 
 // Connect to the PostgreSQL database
 async function connectDatabase() {
     try {
         await client.connect();
-        console.log('Connected to the database');
+        //console.log('Connected to the database');
     } catch (error) {
         console.error('Error connecting to the database:', error);
     }
@@ -43,7 +49,7 @@ async function byIdFiltered(id, min_delegation, max_delegation) {
     }
 }
 
-async function getStakersAirdropEligibilityCSV(min_delegation, max_delegation) {
+async function getStakersAirdropEligibilityCSV(min_delegation, max_delegation, periods) {
     try {
         const ids = await getIds();
         
@@ -102,19 +108,31 @@ async function getStakersAirdropEligibilityCSV(min_delegation, max_delegation) {
     }   
 }
 
+async function getStakersLastSnapshotCSV(min_delegation, max_delegation) {
+    try {
+        const ids = await getIds();
+        const result = await byIdFiltered(ids[0], min_delegation, max_delegation);
+        
+        console.log(result)
+    } catch (error) {
+        console.error('Error executing query:', error);
+        throw error;
+    }   
+}
+
 function validateAndCorrectWeightsToSumToOne(objects) {
     var sum = 0;
     objects.forEach((obj) => {
         sum += Number(obj[1]);
     });
-    console.log("uncorrected sum", sum);
+    //console.log("uncorrected sum", sum);
     objects[0][1] = (Number(objects[0][1]) + (1 - sum)).toFixed(10);
 
     sum = 0;
     objects.forEach((obj) => {
         sum += Number(obj[1]);
     });
-    console.log("corrected sum", sum);
+    //console.log("corrected sum", sum);
     return objects;
 }
 
@@ -136,7 +154,7 @@ function validateAndCorrectWeightsToSumToOne(objects) {
 });*/
 
 // for the shirini lockdrop
-connectDatabase().then(() => {
+/*connectDatabase().then(() => {
     getStakersAirdropEligibilityCSV(1000000000000, 100000000000000).then((res) => {
         //console.log(res);
         const corrected = validateAndCorrectWeightsToSumToOne(res);
@@ -145,9 +163,18 @@ connectDatabase().then(() => {
             weights: corrected,
             admin: "terra14qk5u5yqhz9w3snz5mdl0ve5awgtjrpfy0rsjh",
         }
-        console.log(JSON.stringify(instantiateMsg));
+        console.log(JSON.stringify(instantiateMsg, null, 2));
         client.end();
     });
 }).catch((error) => {
     console.error('Error connecting to the database:', error);
-});
+});*/
+
+/*connectDatabase().then(() => {
+    getStakersLastSnapshotCSV(1000000000000, 1000000000000000).then((res) => {
+        //console.log(res);
+        client.end();
+    });
+}).catch((error) => {
+    console.error('Error connecting to the database:', error);
+})*/

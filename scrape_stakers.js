@@ -38,14 +38,17 @@ const doSafetyShot = async () => {
 
 const fetchDelegations = async () => {
     const url = `${BASE_URL}/cosmos/staking/v1beta1/validators/${VALIDATOR}/delegations`;
+    
     var all_delegations = [];
     var offset = 1;
     var limit = 100;
 
     while (true) {
         try {
+            console.log(url)
             const response = await axios.get(url + `?pagination.limit=${limit}&pagination.offset=${offset}`);
             delegations = response.data.delegation_responses;
+            console.log(response)
             if (delegations.length == 0) {
                 break;
             }
